@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Criticality in Sperner's lemma for cyclic polytopes"
+  description: "Kaiser, Stehl'ik and \u0160krekovski conjectured (Criticality in Sperner's Lemma, Combinatorica 44 (2024), Conjecture 5.2) that if $K$ is a triangulation of the simplex $\\Delta^d$ associated with a cyclic polytope, then for every facet $\\sigma\\in K$ there is a Sperner labelling of $K$ where $\\sigma$ is the unique rainbow facet. We prove this for every $d\\ge1$. In addition to the self-contained proof below, the main theorem is machine-checked in Lean 4"
+  authors:
+    - "Linh V. H. Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Linh V. H. Le"
+
+classification:
+  arxiv: ["math.CO", "math.MG"]
+  msc2020: ["52B11", "05C15", "55M20"]
+
+sources:
+  - title: "Criticality in Sperner's lemma for cyclic polytopes"
+    authors:
+      - "Linh V. H. Le"
+    id: "url:https://github.com/linh-math-proofs/kaiser-stehlik-skrekovski-2301-03420-c52"
+    type: "original-proof"
+    location: "https://github.com/linh-math-proofs/kaiser-stehlik-skrekovski-2301-03420-c52/blob/main/NOTE.pdf"
+    relationship: "other"
+    note: "Accompanying mathematical note NOTE.pdf and 1-page proof-overview.pdf at repository root."
+    license: "Apache-2.0"
+  - title: "On the chromatic number of the Kneser hypergraph of cyclic polytopes"
+    authors: ["Tom\u00e1\u0161 Kaiser", "Mat\u011bj Stehl\u00edk", "Riste \u0160krekovski"]
+    id: "arxiv:2301.03420"
+    type: "paper"
+    location: "https://arxiv.org/abs/2301.03420"
+    relationship: "background"
+    note: "Poses Conjecture 5.2."
+    license: "unknown"
+
+related_formalizations: []
+
+status:
+  scope: "Complete, sorry-free Lean 4 formalization verified with Comparator using standard axioms (propext, Classical.choice, Quot.sound)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Claude (Anthropic)"
+        - "Gemini (Google DeepMind)"
+      framework: "AI-assisted theorem proving and Lean 4 formalization"
+      tool_setup: "Lean 4.35.0 formalization verified with Comparator."
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+        hardware: "Linux workstation"
+      prompting_notes: "n/a"
+  spend_usd: "not tracked"
+  notes: "Mechanically verified with lake build and Comparator."
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Linh V. H. Le"
+  notes: "Verified against source paper and Lean specification."
+
+alignment:
+  namespace: "KSS2301"
+  statements:
+    - source: "Poses Conjecture 5.2."
+      lean: "KSS2301.main_target"
+      module: "Challenge"
+      status: "proved"
+      note: "Proved in Solution.lean."
+
+acknowledgements: "Built on Lean 4 and Mathlib."

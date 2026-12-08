@@ -1,0 +1,45 @@
+name = "attempt_ws"
+version = "0.1.0"
+defaultTargets = ["Defs", "KSSCnt", "KSSGeom", "KSSLemD", "KSSMain", "KSSRot", "KSSSurg", "Solution"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.35.0"
+
+[[lean_lib]]
+name = "Defs"
+roots = ["Defs"]
+
+[[lean_lib]]
+name = "KSSCnt"
+roots = ["KSSCnt"]
+
+[[lean_lib]]
+name = "KSSGeom"
+roots = ["KSSGeom"]
+
+[[lean_lib]]
+name = "KSSLemD"
+roots = ["KSSLemD"]
+
+[[lean_lib]]
+name = "KSSMain"
+roots = ["KSSMain"]
+
+[[lean_lib]]
+name = "KSSRot"
+roots = ["KSSRot"]
+
+[[lean_lib]]
+name = "KSSSurg"
+roots = ["KSSSurg"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

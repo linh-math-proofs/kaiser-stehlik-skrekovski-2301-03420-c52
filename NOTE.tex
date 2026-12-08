@@ -1,0 +1,290 @@
+\documentclass[reqno]{amsart}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,microtype,xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Criticality in Sperner's lemma for cyclic polytopes}, pdfauthor={Linh V. H. Le}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\ot}{\tau^{\circ}}
+\newcommand{\os}{\sigma^{\circ}}
+\newcommand{\oc}{c^{\circ}}
+\newcommand{\oF}{F^{\circ}}
+
+\title{Criticality in Sperner's lemma for cyclic polytopes}
+\author{Linh V. H. Le}
+\address{Independent Researcher, USA}
+\email{vhlinhle@gmail.com}
+\urladdr{https://orcid.org/0009-0009-4743-5806}
+
+\begin{document}
+
+\begin{abstract}
+Kaiser, Stehl\'ik and \v{S}krekovski conjectured (\emph{Criticality in Sperner's Lemma}, Combinatorica~44 (2024), Conjecture~5.2) that if $K$ is a triangulation of the simplex $\Delta^d$ associated with a cyclic polytope, then for every facet $\sigma\in K$ there is a Sperner labelling of $K$ where $\sigma$ is the unique rainbow facet.
+We prove this for every $d\ge1$.
+In addition to the self-contained proof below, the main theorem is machine-checked in Lean~4 using only standard axioms.
+\end{abstract}
+
+\maketitle
+
+\section{The result}
+
+We use the terminology of~\cite{KSS}.
+Let $\Delta^d$ be a $d$-simplex with vertices $v_1,\dots,v_{d+1}$, and let $K$ be a finite triangulation of $\Delta^d$.
+A \emph{Sperner labelling} of $K$ is a map $\lambda\colon V(K)\to\{1,\dots,d+1\}$ such that $\lambda(v_i)=i$, and every vertex lying in a face of $\Delta^d$ has the same label as one of the vertices of that face.
+A simplex is \emph{rainbow} if its vertices receive pairwise distinct labels.
+Problem~1.2 of~\cite{KSS} asks whether, given any triangulation $K$ of $\Delta^d$ and any facet $\sigma\in K$, there is a Sperner labelling of $K$ where $\sigma$ is the unique rainbow facet; for every $d\ge3$ the answer is negative in general \cite[Theorem~1.4]{KSS}.
+A triangulation is \emph{associated with} a polytope $P$ if it is obtained from the boundary of $P$ by removing a facet $\tau$ and projecting the rest of the boundary into the convex hull of the vertex set of $\tau$, and Conjecture~5.2 of~\cite{KSS} states that Problem~1.2 has an affirmative answer if $K$ is associated with a cyclic polytope.
+As usual, for $n>D\ge2$ the \emph{cyclic polytope} $C(n,D)$ is the convex hull of $n$ points $x(t_1),\dots,x(t_n)$, $t_1<\dots<t_n$, of the moment curve $x(t)=(t,t^2,\dots,t^D)$ in $\mathbb{R}^D$.
+
+\begin{theorem}\label{thm:main}
+Let $d\ge1$ and let $K$ be a triangulation of $\Delta^d$ associated with a cyclic polytope $C(n,d+1)$.
+Then for every facet $\sigma\in K$ there is a Sperner labelling of $K$ where $\sigma$ is the unique rainbow facet.
+\end{theorem}
+
+A triangulation of $\Delta^d$ arises in this way from a $(d+1)$-polytope, whereas Conjecture~5.2 words the polytope as $d$-dimensional; Theorem~\ref{thm:main} covers the cyclic polytopes of all dimensions at least~$2$, so it settles the conjecture under either reading.
+
+\subsection*{Combinatorial form}
+Write $[n]=\{1,\dots,n\}$ and identify the vertex $x(t_i)$ of $C(n,D)$ with $i$.
+Let $X$ be a finite totally ordered set.
+A set $F\subseteq X$ is \emph{Gale in $X$} if
+\begin{equation}\label{eq:gale}
+\text{for all $x<y$ in $X\setminus F$, the number of $z\in F$ with $x<z<y$ is even.}
+\end{equation}
+For $n>D\ge1$ let $\F(n,D)$ be the family of all $D$-element sets that are Gale in $[n]$; we use $\F(X,D)$ in the same sense, and call the members of these families \emph{facets}.
+By Gale's evenness criterion \cite{Gale}, \cite[Theorem~0.7]{Z}, $C(n,D)$ is simplicial and the vertex sets of its facets are exactly the members of $\F(n,D)$.
+A \emph{colouring} of $X$ is a map $c$ from $X$ to a set of $D$ colours, and $F\subseteq X$ is \emph{rainbow} if $c$ is injective on $F$; a rainbow facet thus uses every colour exactly once.
+For facets $\tau\ne\sigma$, a \emph{$(\tau,\sigma)$-colouring} is a colouring for which $\tau$ and $\sigma$ are rainbow and no other facet is rainbow.
+
+\begin{theorem}\label{thm:comb}
+Let $n>D\ge1$ and let $\tau\ne\sigma$ be members of $\F(n,D)$.
+Then there is a $(\tau,\sigma)$-colouring of $[n]$.
+\end{theorem}
+
+Theorem~\ref{thm:main} follows from Theorem~\ref{thm:comb} by a standard translation, given at the end of this section.
+
+\subsection*{Overview of the proof of Theorem~\ref{thm:comb}}
+We remove vertices until $\tau$ and $\sigma$ are complementary.
+A vertex in neither facet is deleted and later gets the colour of a neighbour (Lemma~\ref{lem:unused}).
+A common vertex at an end of the order, or two consecutive common vertices, are deleted and later get new colours (Lemma~\ref{lem:peel}).
+Any other common vertex $v$ is split into two consecutive vertices, one for $\tau$ and one for $\sigma$, which are merged again afterwards (Proposition~\ref{prop:split}).
+Merging is only possible if the two halves have the same colour, so the crux is Lemma~\ref{lem:comp}: complementary facets $\tau,\sigma$ of $C(2D,D)$, $D$ even, have a $(\tau,\sigma)$-colouring in which any two cyclically consecutive vertices from different facets have the same colour.
+It is proved by induction on $D$, removing four consecutive vertices at a place where the cyclic sequence of facets reads $\tau\tau\sigma\sigma$, with three local colouring rules according to the two neighbours of these four vertices.
+Odd $D$ is reduced to even $D$ by appending two vertices.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Theorem~\ref{thm:comb}]
+Let $P=C(n,d+1)$ and let $\tau$ be the removed facet.
+The projection is a Schlegel diagram \cite[Section~5.2]{Z}: it fixes the vertices of $\tau$, which are the vertices $v_1,\dots,v_{d+1}$ of $\Delta^d$, it maps every other vertex of $P$ into the interior of $\Delta^d$, and the facets of $K$ correspond to the facets of $P$ other than $\tau$.
+Hence the Sperner labellings of $K$ are exactly the maps $\lambda\colon V(P)\to\{1,\dots,d+1\}$ with $\lambda(v_i)=i$ for all $i$.
+Given a facet $\sigma$ of $K$, take a $(\tau,\sigma)$-colouring from Theorem~\ref{thm:comb}.
+It is injective on $\tau$, so after renaming the colours it satisfies $\lambda(v_i)=i$.
+It is then a Sperner labelling of $K$, and $\sigma$ is the only rainbow facet of $P$ other than $\tau$, that is, the unique rainbow facet of $K$.
+\end{proof}
+
+\section{Gale sets}
+
+Condition~\eqref{eq:gale} depends only on the order of $X$.
+Let $F\ne X$ be Gale in $X$.
+The numbers $|\{z\in F:z<x\}|$, $x\in X\setminus F$, then all have the same parity; conversely this property implies~\eqref{eq:gale}.
+We write $\pi(F)\in\{0,1\}$ for this parity.
+The \emph{cyclic order} of $X$ is obtained by letting the first element follow the last one, and a \emph{cyclic block} of $F$ is a maximal set of cyclically consecutive elements of $F$.
+
+\begin{lemma}\label{lem:gale}
+Let $F\ne X$ be Gale in $X$.
+\begin{enumerate}
+\item[\textup{(a)}] If $x\in F$ is neither the first nor the last element of $X$, then its predecessor or its successor is in $F$.
+\item[\textup{(b)}] If $Y\subseteq X$ and $F\setminus Y$ is empty, or one element that is first or last in $X$, or two elements that are consecutive in $X$, then $F\cap Y$ is Gale in $Y$. Conversely, if $S\subseteq F$ is such a set of one or two elements and $F\setminus S$ is Gale in $X\setminus S$, then $F$ is Gale in $X$.
+\item[\textup{(c)}] Let $X'$ arise from $X$ by inserting a new element $g$. Then $F$ is Gale in $X'$ if and only if $|\{z\in F:z<g\}|\equiv\pi(F)\pmod 2$. This holds if $g$ is inserted next to an element of $X\setminus F$; and if $v\in F$, it holds for exactly one of the two insertions of $g$ immediately before~$v$ and immediately after~$v$.
+\item[\textup{(d)}] If $|F|$ is even, then every cyclic block of $F$ has even size. Conversely, a set $F\ne X$ all of whose cyclic blocks are even is Gale in $X$. Hence, for sets of even size, being Gale is invariant under cyclic rotations of $X$, and no element of such a Gale set has both its cyclic neighbours outside the set.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Otherwise~\eqref{eq:gale} fails for the predecessor and the successor of $x$.
+(b) Every pair $x<y$ in $Y\setminus F$ is such a pair in $X\setminus F$, the sets $X\setminus F$ and $(X\setminus S)\setminus(F\setminus S)$ are equal, and in all cases the two counts in~\eqref{eq:gale} differ by $0$ or $2$.
+(c) The elements of $X\setminus F$ keep their counts, so the only new requirement is that the count of $g$ has parity $\pi(F)$.
+If $g$ is next to $y\in X\setminus F$, then $g$ and $y$ have the same count, and the counts for the two insertions next to $v\in F$ differ by one.
+(d) A cyclic block $B$ is preceded by some $x\notin F$ and followed by some $y\notin F$.
+If $x<y$, then $B$ is the set of elements of $F$ between $x$ and $y$.
+Otherwise $F\setminus B$ is the set of elements of $F$ between $y$ and $x$ (it is empty if $x=y$), and $|B|\equiv|F\setminus B|\pmod 2$.
+So $|B|$ is even by~\eqref{eq:gale}.
+Conversely, for $x<y$ outside $F$ the elements of $F$ between $x$ and $y$ form a union of cyclic blocks.
+\end{proof}
+
+\section{Removing vertices}
+
+\begin{lemma}\label{lem:unused}
+Let $\tau\ne\sigma$ be members of $\F(n,D)$, let $g\in[n]\setminus(\tau\cup\sigma)$, let $u\in\{g-1,g+1\}\cap[n]$ and $X=[n]\setminus\{g\}$.
+Then $\tau,\sigma\in\F(X,D)$, and every $(\tau,\sigma)$-colouring $c'$ of $X$ extends, by $c(g)=c'(u)$, to a $(\tau,\sigma)$-colouring $c$ of $[n]$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:gale}(b), every $F\in\F(n,D)$ with $g\notin F$ lies in $\F(X,D)$; in particular $\tau$ and $\sigma$ do, and they are rainbow under $c$.
+Let $F\in\F(n,D)$ be rainbow under $c$.
+If $g\notin F$, then $F$ is a rainbow facet of $X$ under $c'$, so $F\in\{\tau,\sigma\}$.
+Suppose that $g\in F$.
+Then $u\notin F$, so $F$ is Gale in $[n]\setminus\{u\}$.
+As $g$ and $u$ are consecutive, the map $[n]\setminus\{u\}\to X$ that sends $g$ to $u$ and fixes all other elements preserves the order and the colours.
+It maps $F$ to $F^*=(F\setminus\{g\})\cup\{u\}$, so $F^*$ is a rainbow facet of $X$ under $c'$, and by symmetry we may assume $F^*=\tau$.
+Choose $z\in\sigma\setminus\tau$.
+Then $z\notin\{g,u\}$ and $z\notin F$.
+Let $I$ be the set of elements of $[n]$ strictly between $z$ and $g$, and $J$ the set of those strictly between $z$ and $u$.
+Since $z,g\notin\tau$ and $z,u\notin F$, both $|\tau\cap I|$ and $|F\cap J|$ are even.
+But $F$ and $\tau$ agree outside $\{g,u\}$, and either $J=I\cup\{g\}$, so that $|F\cap J|=|\tau\cap I|+1$, or $I=J\cup\{u\}$, so that $|\tau\cap I|=|F\cap J|+1$, a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:peel}
+Let $\tau\ne\sigma$ be members of $\F(n,D)$ and let $S\subseteq\tau\cap\sigma$ be $\{1\}$, $\{n\}$, or a set of two consecutive elements.
+Let $X=[n]\setminus S$ and $D'=D-|S|$.
+Then $D'\ge1$, $\tau\setminus S\ne\sigma\setminus S$ are members of $\F(X,D')$, and every $(\tau\setminus S,\sigma\setminus S)$-colouring of $X$ extends, by giving $|S|$ new distinct colours to the elements of $S$, to a $(\tau,\sigma)$-colouring of $[n]$.
+\end{lemma}
+
+\begin{proof}
+We have $|S|\le|\tau\cap\sigma|<D$.
+By Lemma~\ref{lem:gale}(b), a set $F\supseteq S$ is in $\F(n,D)$ if and only if $F\setminus S\in\F(X,D')$.
+A facet $F\in\F(n,D)$ that is rainbow under the extended colouring uses the new colours, so it contains $S$, and $F\setminus S$ is a rainbow facet of $X$; hence $F\setminus S\in\{\tau\setminus S,\sigma\setminus S\}$.
+\end{proof}
+
+\section{Complementary facets}
+
+\begin{lemma}\label{lem:comp}
+Let $D\ge2$ be even and let $\tau,\sigma\in\F(2D,D)$ be disjoint.
+Then there is a $(\tau,\sigma)$-colouring $c$ of $[2D]$ such that $c(x)=c(x')$ whenever $x$ and $x'$ are cyclically consecutive and lie in different facets.
+\end{lemma}
+
+\begin{proof}
+We call a colouring as in the lemma \emph{tight}.
+By Lemma~\ref{lem:gale}(d), the cyclic blocks of $\tau$ and of $\sigma$ alternate around the cyclic order, they all have even size, and the hypothesis and the conclusion are invariant under rotations.
+They are also symmetric in $\tau$ and $\sigma$.
+We use induction on $D$.
+
+If $D=2$, we may assume that $\tau=\{1,2\}$ and $\sigma=\{3,4\}$.
+Then $\F(4,2)$ consists of $\tau$, $\sigma$, $\{2,3\}$ and $\{4,1\}$, and a colouring with $c(2)=c(3)\ne c(4)=c(1)$ is as required.
+
+Let $D\ge4$ and $N=2D-4$.
+Choose a cyclic block $A$, of size $2$ if there is any block of size $2$, and let $B$ be the block that follows $A$.
+Then $|A|=|B|=2$, or $|A|=2<|B|$, or $|A|,|B|\ge4$.
+After a rotation and possibly exchanging the names of the facets, $N+1,N+2$ are the last two elements of $A\subseteq\tau$ and $N+3,N+4$ are the first two elements of $B\subseteq\sigma$.
+Thus $N\in\tau$ if and only if $|A|\ge4$, and $1\in\sigma$ if and only if $|B|\ge4$, which leaves the three cases of the table below.
+The sets $\ot=\tau\cap[N]$ and $\os=\sigma\cap[N]$ are disjoint members of $\F(N,D-2)$ by~\eqref{eq:gale}, so by induction there is a tight $(\ot,\os)$-colouring $\oc$ of $[N]$.
+As $\ot$ and $\os$ are rainbow and partition $[N]$, every colour of $\oc$ is used exactly once in $\ot$ and once in $\os$.
+Let $\alpha,\beta$ be two new colours.
+We define $c$ on $N+1,\dots,N+4$, and change the colour of the single element $1$ or $N$, as shown; all other elements keep their colour from $\oc$.
+\[
+\begin{array}{l|c|cccc|c}
+ & N & N+1 & N+2 & N+3 & N+4 & 1\\
+\text{facet} & & \tau & \tau & \sigma & \sigma & \\
+\hline
+\text{Rule 1: } N\in\tau,\ 1\in\sigma,\ \gamma=\oc(N)=\oc(1) & \gamma & \alpha & \beta & \beta & \gamma & \alpha\\
+\text{Rule 2: } N\in\sigma,\ 1\in\tau,\ \gamma=\oc(N)=\oc(1) & \gamma & \gamma & \alpha & \alpha & \beta & \beta\\
+\text{Rule 3: } N\in\sigma,\ 1\in\sigma,\ \kappa=\oc(N) & \alpha & \alpha & \beta & \beta & \kappa & \oc(1)
+\end{array}
+\]
+In Rules 1 and 2 the elements $N$ and $1$ are cyclically consecutive in $[N]$ and lie in different facets, so $\oc(N)=\oc(1)$ as $\oc$ is tight, and $\oc$ uses the colour $\gamma$ exactly at $N$ and $1$.
+
+\emph{The facets $\tau$ and $\sigma$ are rainbow, and $c$ is tight.}
+We have $\tau=\ot\cup\{N+1,N+2\}$ and $\sigma=\os\cup\{N+3,N+4\}$.
+Each of the two facets receives $\alpha$ and $\beta$ once, and the facet containing the recoloured element loses its old colour there and gets it back on the new element coloured $\gamma$, respectively $\kappa$.
+So $\tau$ and $\sigma$ are rainbow.
+Among the pairs of consecutive elements of the table, those in different facets are $(N+2,N+3)$, together with $(N,N+1)$ in Rules 2 and 3 and $(N+4,1)$ in Rule 2, and they are monochromatic.
+Every other pair of cyclically consecutive elements lies in $[N]$ and is also cyclically consecutive in $[N]$.
+If it does not contain the recoloured element, its colours and facets are unchanged, so it is monochromatic if its elements lie in different facets, as $\oc$ is tight.
+The remaining pair is $(1,2)$ in Rules 1 and 2 and $(N-1,N)$ in Rule 3; as all blocks are even, $2$ lies in the block of $1$, respectively $N-1$ in the block of $N$, so its elements lie in the same facet.
+
+\emph{No other facet is rainbow.}
+Let $F\in\F(2D,D)$ be rainbow under $c$ and let $\oF=F\cap[N]$, which is Gale in $[N]$ by~\eqref{eq:gale}.
+We write $p_i=N+i$, and we use repeatedly that $F$ contains exactly one element of each colour and that, by Lemma~\ref{lem:gale}(d), no element of $F$ has both cyclic neighbours outside $F$; we refer to the latter as $(\ast)$.
+In all rules exactly one of $p_2,p_3$ is in $F$, because they share a new colour that is used nowhere else.
+If $F$ contains exactly two of $p_1,\dots,p_4$ and $\oF$ is rainbow under $\oc$, then $\oF$ is a rainbow facet of $[N]$, so $\oF\in\{\ot,\os\}$.
+
+\emph{Rule 1.} Here $\alpha$ is used only at $p_1$ and $1$, and $\gamma$ only at $N$ and $p_4$.
+If $p_2\in F$, then $p_3\notin F$, so $p_1\in F$ by $(\ast)$, so $1\notin F$, so $p_4\notin F$ by $(\ast)$.
+Then $c=\oc$ on $\oF$ and $1\notin\oF$, so $\oF=\ot$ and $F=\tau$.
+If $p_3\in F$, then $p_2\notin F$, so $p_4\in F$, so $N\notin F$, so $p_1\notin F$, so $1\in F$.
+On $\oF$ the colourings $c$ and $\oc$ differ only at $1$, where $\oc$ has the colour $\gamma$, which $c$ does not use on $\oF$.
+So $\oF$ is rainbow under $\oc$ and contains $1$; hence $\oF=\os$ and $F=\sigma$.
+
+\emph{Rule 2.} Here $\beta$ is used only at $p_4$ and $1$, and $\gamma$ only at $N$ and $p_1$.
+If $p_2\in F$, then $p_3\notin F$, so $p_1\in F$, so $N\notin F$.
+Moreover $p_4\notin F$, as otherwise $1\notin F$, against $(\ast)$; so $1\in F$.
+As in Rule 1, $\oF$ is rainbow under $\oc$ and contains $1$, so $\oF=\ot$ and $F=\tau$.
+If $p_3\in F$, then $p_2\notin F$, so $p_4\in F$, so $1\notin F$, and $p_1\notin F$, as otherwise $N\notin F$, against $(\ast)$.
+Then $c=\oc$ on $\oF$ and $1\notin\oF$, so $\oF=\os$ and $F=\sigma$.
+
+\emph{Rule 3.} Here $\alpha$ is used only at $N$ and $p_1$, and $c=\oc$ on $[N-1]$.
+If $p_3\in F$, then $p_2\notin F$, so $p_4\in F$, and $p_1\notin F$, as otherwise $N\notin F$, against $(\ast)$; so $N\in F$.
+On $\oF$ the colourings differ only at $N$, where $\oc$ has the colour $\kappa$ of $p_4$, so $\oF$ is rainbow under $\oc$ and contains $N$; hence $\oF=\os$ and $F=\sigma$.
+If $p_2\in F$, then $p_3\notin F$, so $p_1\in F$, so $N\notin F$.
+If also $p_4\notin F$, then $c=\oc$ on $\oF$ and $N\notin\oF$, so $\oF=\ot$ and $F=\tau$.
+Finally suppose that $p_4\in F$, and let $G=\oF\cup\{N\}$, a set of $D-2$ elements.
+It is Gale in $[N]$ by~\eqref{eq:gale}, because $N$ is the last element of $[N]$.
+It is rainbow under $\oc$, because $\oc=c$ on $\oF$, where $c$ does not use the colour $\kappa$ of $p_4$, and $\oc(N)=\kappa$.
+Hence $G=\os$, that is, $F$ and $\sigma$ agree on $[N-1]$.
+Let $z$ be the largest element of $\ot$.
+Then $z+1,\dots,N$ are in $\sigma$ while $z$ and $N+1$ are not, so $N-z$ is even.
+But then the $N-z-1$ elements $z+1,\dots,N-1$ are in $F$ while $z$ and $N$ are not, which contradicts~\eqref{eq:gale}.
+\end{proof}
+
+\section{Splitting common vertices}
+
+For $\tau,\sigma\subseteq[n]$, a \emph{transition pair} is a pair of consecutive elements $x,x+1$, one of which is in $\tau\setminus\sigma$ and the other in $\sigma\setminus\tau$.
+
+\begin{proposition}\label{prop:split}
+Let $n>D\ge1$ and let $\tau,\sigma\in\F(n,D)$ be such that $\tau\cup\sigma=[n]$, the elements $1$ and $n$ are not in $\tau\cap\sigma$, and no two consecutive elements are in $\tau\cap\sigma$.
+Then there is a $(\tau,\sigma)$-colouring of $[n]$ in which every transition pair is monochromatic.
+\end{proposition}
+
+\begin{proof}
+We use induction on $s=|\tau\cap\sigma|$ and call a $(\tau,\sigma)$-colouring with monochromatic transition pairs \emph{tight}.
+
+Let $s=0$, so $n=2D$.
+If $D$ is even, a colouring from Lemma~\ref{lem:comp} is tight.
+Let $D$ be odd; by symmetry, $n\in\sigma$.
+For $F\in\F(n,D)$ let $F^+=F\cup\{n+1\}$ if $\pi(F)=0$ and $F^+=F\cup\{n+2\}$ if $\pi(F)=1$.
+Then $F^+\in\F(n+2,D+1)$: the elements of $[n]\setminus F$ keep their counts, and the remaining element outside $F^+$ is $n+2$ with the even count $D+1$, respectively $n+1$ with the odd count $D$.
+Now $n\notin\tau$ has count $D$, so $\pi(\tau)=1$; hence $1\in\tau$, so $1\notin\sigma$ and $\pi(\sigma)=0$.
+Thus $\tau^+=\tau\cup\{n+2\}$ and $\sigma^+=\sigma\cup\{n+1\}$ are disjoint, and Lemma~\ref{lem:comp} gives a tight $(\tau^+,\sigma^+)$-colouring $c^+$ of $[n+2]$.
+It uses every colour once in $\tau^+$ and once in $\sigma^+$, and $c^+(n+1)=c^+(n+2)$, so this colour is not used on $[n]$.
+Let $c$ be the restriction of $c^+$ to $[n]$, a colouring with $D$ colours.
+Then $\tau$ and $\sigma$ are rainbow and all transition pairs are monochromatic.
+If $F\in\F(n,D)$ is rainbow under $c$, then $F^+$ is rainbow under $c^+$, so $F^+\in\{\tau^+,\sigma^+\}$ and $F\in\{\tau,\sigma\}$.
+
+Let $s>0$ and $v\in\tau\cap\sigma$.
+Then $1<v<n$, and $v-1$ and $v+1$ are not in $\tau\cap\sigma$.
+By symmetry we may assume $v-1\in\tau\setminus\sigma$; then $v+1\in\sigma$ by Lemma~\ref{lem:gale}(a), so $v+1\in\sigma\setminus\tau$.
+Let $X$ arise from $[n]$ by replacing $v$ with two consecutive elements $v'<v''$, and for $F\subseteq[n]$ with $v\in F$ put $F'=(F\setminus\{v\})\cup\{v'\}$ and $F''=(F\setminus\{v\})\cup\{v''\}$.
+By Lemma~\ref{lem:gale}(c), $\tau'$ and $\sigma''$ are Gale in $X$: for $\tau'$ the new element $v''$ is next to $v+1\notin\tau$, and for $\sigma''$ the new element $v'$ is next to $v-1\notin\sigma$.
+The facets $\tau',\sigma''$ of $X$ satisfy the hypotheses of the proposition and have $s-1$ common elements, so there is a tight $(\tau',\sigma'')$-colouring $\tilde c$ of $X$.
+Since $(v',v'')$ is a transition pair, $\tilde c(v')=\tilde c(v'')$.
+Let $c(v)$ be this colour and let $c=\tilde c$ elsewhere.
+Then $\tau$ and $\sigma$ are rainbow under $c$.
+No transition pair of $\tau,\sigma$ contains $v$, so each of them is a transition pair of $\tau',\sigma''$ and is monochromatic.
+
+Let $F\in\F(n,D)$ be rainbow under $c$.
+If $v\notin F$, then $F$ is Gale in $X$ by Lemma~\ref{lem:gale}(c) and rainbow under $\tilde c$, so $F\in\{\tau',\sigma''\}$; this is impossible, as $v'\in\tau'$ and $v''\in\sigma''$.
+So $v\in F$, and $F'$ and $F''$ are rainbow under $\tilde c$.
+By Lemma~\ref{lem:gale}(c), one of them is Gale in $X$, since $F'$ and $F''$ correspond to inserting a new element immediately after, respectively before, the element $v$ of $F$.
+As $v''\notin F'$ and $v'\notin F''$, we get $F'=\tau'$ or $F''=\sigma''$, that is, $F=\tau$ or $F=\sigma$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:comb}]
+We use induction on $n$, for all $D$ simultaneously.
+If some $g\in[n]$ is in neither $\tau$ nor $\sigma$, then $n-1\ge|\tau\cup\sigma|>D$, and the claim follows from the induction hypothesis for $[n]\setminus\{g\}$ and Lemma~\ref{lem:unused}.
+If $\tau\cap\sigma$ contains $1$, or $n$, or two consecutive elements, it follows from the induction hypothesis and Lemma~\ref{lem:peel}.
+Otherwise it follows from Proposition~\ref{prop:split}.
+\end{proof}
+
+\section*{Verification and Acknowledgments}
+
+The large language models Google Gemini 4 (Carbon, Neon) and Anthropic Claude (Fable 5.2, Opus 5.5), computational search scripts, and the Lean~4 proof assistant were used in developing, formally verifying, and preparing this note. Theorem~1 (that Conjecture~5.2 of Kaiser, Stehl\'ik, and \v{S}krekovski holds for every dimension $d \ge 1$) is machine-checked in Lean~4 using only standard axioms; the formalization and verification scripts are publicly archived at \url{https://github.com/linh-math-proofs/kaiser-stehlik-skrekovski-2301-03420-c52}.
+
+\begin{thebibliography}{9}
+\bibitem{Gale} D.~Gale, \emph{Neighborly and cyclic polytopes}, in: Convexity, Proc.\ Sympos.\ Pure Math.\ \textbf{7}, Amer.\ Math.\ Soc., Providence, RI, 1963, pp.~225--232.
+\bibitem{KSS} T.~Kaiser, M.~Stehl\'ik and R.~\v{S}krekovski, \emph{Criticality in Sperner's Lemma}, Combinatorica \textbf{44} (2024), 1041--1051. \href{https://arxiv.org/abs/2301.03420}{arXiv:2301.03420}
+\bibitem{Z} G.~M.~Ziegler, \emph{Lectures on Polytopes}, Graduate Texts in Mathematics \textbf{152}, Springer, New York, 1995.
+\end{thebibliography}
+
+\end{document}
