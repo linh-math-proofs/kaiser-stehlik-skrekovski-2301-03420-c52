@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
 title: "Criticality in Sperner's lemma for cyclic polytopes"
+version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
@@ -17,7 +18,15 @@ keywords:
   - "formal verification"
 references:
   - type: article
-    title: "On the chromatic number of the Kneser hypergraph of cyclic polytopes"
+    title: "Criticality in Sperner's Lemma"
+    authors:
+      - given-names: "Tomáš"
+        family-names: "Kaiser"
+      - given-names: "Matěj"
+        family-names: "Stehlík"
+      - given-names: "Riste"
+        family-names: "Škrekovski"
+    year: 2023
     identifiers:
       - type: other
         value: "arXiv:2301.03420"
