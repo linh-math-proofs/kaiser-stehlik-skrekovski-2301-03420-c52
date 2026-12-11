@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work or its formalization, please cite it as below."
+title: "Criticality in Sperner's lemma for cyclic polytopes"
+type: software
+authors:
+  - given-names: "Linh V. H."
+    family-names: "Le"
+    orcid: "https://orcid.org/0009-0009-4743-5806"
+abstract: "Kaiser, Stehl'ik and Škrekovski conjectured (Criticality in Sperner's Lemma, Combinatorica 44 (2024), Conjecture 5.2) that if K is a triangulation of the simplex Δ^d associated with a cyclic polytope, then for every facet σ∈ K there is a Sperner labelling of K where σ is the unique rainbow facet. We prove this for every d≥1. In addition to the self-contained proof below, the main theorem is machine-checked in Lean 4"
+license: "Apache-2.0"
+repository-code: "https://github.com/linh-math-proofs/kaiser-stehlik-skrekovski-2301-03420-c52"
+date-released: "2026-12-11"
+keywords:
+  - "mathematics"
+  - "Lean 4"
+  - "Mathlib"
+  - "formal verification"
+references:
+  - type: article
+    title: "On the chromatic number of the Kneser hypergraph of cyclic polytopes"
+    identifiers:
+      - type: other
+        value: "arXiv:2301.03420"
+        description: "arXiv identifier of the source problem"
+    url: "https://arxiv.org/abs/2301.03420"
