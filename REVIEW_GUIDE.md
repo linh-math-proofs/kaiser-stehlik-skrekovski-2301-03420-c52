@@ -1,7 +1,8 @@
-# Review guide: Criticality in Sperner's lemma for cyclic polytopes
+# Review guide: Unique rainbow facets in cyclic-polytope triangulations of the simplex
 
-This guide is for human readers auditing the formalization on GitHub without installing Lean. The accompanying mathematical exposition is in [`NOTE.pdf`](NOTE.pdf).
+This guide is for human readers auditing the formalization on GitHub without installing Lean. The accompanying mathematical exposition is in [`RESEARCH_NOTE.pdf`](RESEARCH_NOTE.pdf).
 
+- **Permanent archive (Zenodo Concept DOI):** [https://doi.org/10.5281/zenodo.24962948](https://doi.org/10.5281/zenodo.24962948)
 - **Source problem:** [arXiv:2301.03420](https://arxiv.org/abs/2301.03420)
 - **Pinned toolchain:** `leanprover/lean4:v4.35.0`, Mathlib `56a005855ea1`
 
@@ -19,7 +20,7 @@ A single standalone specification file, [`Challenge.lean`](Challenge.lean), fixe
 
 - **Target theorem(s):** `KSS2301.main_target`
 - **Exported answer/definition(s):** `KSS2301.answer`
-- **Permitted axioms:** `propext, Classical.choice, Quot.sound`
+- **Permitted axioms:** `propext, Quot.sound, Classical.choice`
 
 ### Verbatim `Challenge.lean`
 
@@ -223,10 +224,29 @@ end
 
 ## 2. Dictionary to the paper and mechanization boundary
 
-- **Formalized scope:** Complete, sorry-free Lean 4 formalization verified with Comparator using standard axioms (propext, Classical.choice, Quot.sound).
-- **Statement divergences from source paper:** None.
+| Lean | Paper |
+|---|---|
+| `KSS2301.momentCurve` | Moment curve γ(t) = (t, t², …, t^D) |
+| `KSS2301.IsCyclicFacet` | D-set F spanning a facet of C(n, D): a supporting affine hyperplane vanishes on γ(t_i), i ∈ F, and is positive on all other γ(t_j) |
+| `KSS2301.IsGaleFacet` | Gale facet F ∈ 𝓕(n, D): |F| = D and an even number of elements of F lie strictly between any two non-elements |
+| `KSS2301.IsRainbow` | Rainbow facet: a (d+1)-set on which the labelling is injective |
+| `KSS2301.CyclicSpernerConjecture` | Theorem 1 (Conjecture 5.2 of Kaiser–Stehlík–Škrekovski), with Sperner labellings encoded as col (v k) = k |
+| `KSS2301.gale_of_cyclic` | Lemma 2 (easy direction of Gale's evenness criterion) |
+| `KSS2301.Gale` | Prefix-parity form (1) of the Gale condition: π_F has constant parity on the complement of F |
+| `KSS2301.Valid` | (τ, σ)-colouring: τ and σ rainbow and no other Gale facet rainbow |
+| `KSS2301.lemD` | Theorem 6 (tight colouring for complementary facets of C(4k, 2k)), proved in Lean by a different induction |
+| `KSS2301.valid_unused` | Lemma 7 (deleting an unused vertex and copying a neighbour's colour) |
+| `KSS2301.main_comb` | Theorem 3 (two prescribed Gale facets are the only rainbow ones under a suitable D-colouring) |
+| `KSS2301.cyclicSperner` | Proof of Theorem 1 from Theorem 3 by permuting the palette |
+| `KSS2301.main_target` | Final target: answer = true and CyclicSpernerConjecture holds |
+
+- **Formalized scope:** Proves CyclicSpernerConjecture (with answer := true): for all d ≥ 1, n ≥ d + 2, every strictly increasing t : Fin n → ℝ, all facets τ ≠ σ of C(n, d+1) given by moment-curve supporting hyperplanes (IsCyclicFacet (d+1) t), and every injective enumeration v : Fin (d+1) → Fin n with image τ, there is col : Fin n → Fin (d+1) with col (v k) = k for all k, σ rainbow, and no facet ρ ∉ {τ, σ} of C(n, d+1) rainbow. The Sperner condition is encoded as col (v k) = k, which is equivalent to the Sperner condition on the Schlegel triangulation because every vertex outside τ projects into the interior of the simplex; this geometric equivalence is argued in prose. Checked independently using only the standard axioms (propext, Quot.sound, Classical.choice).
+- **Mechanization boundary:** Formalized in Lean: the full statement of Conjecture 5.2 in the encoding above (moment-curve facets via supporting hyperplanes, Sperner condition as col (v k) = k), the easy direction of Gale's evenness criterion, and the entire combinatorial theorem that any two distinct Gale facets of C(n, D) are the only rainbow facets of some D-colouring, for all n > D ≥ 1. Prose-only: the identification of Sperner labellings of the Schlegel triangulation with labellings satisfying col (v k) = k, the specific domino-forcing proof of the complementary case and the right-endpoint split presented in the Research Note (the Lean proof uses an equivalent earlier route), and the closing remark on explicit colourings.
+- **Statement divergences from source paper:** Two transparent differences between the Lean files and the Research Note. (1) The Schlegel projection is not formalized: Lean states the conclusion directly as the existence of a labelling col with col (v k) = k, σ rainbow and every other facet not rainbow, which the Research Note identifies with Sperner labellings of the associated triangulation in the proof of Theorem 1. (2) The Lean proof of the combinatorial core follows an earlier route: the complementary even-dimensional case (Lemma D, KSSLemD.lean) is proved by induction removing a local τ τ σ σ pattern with three recolouring rules, and shared vertices are handled by contracting monochromatic transition edges with an odd-dimensional base case, whereas the Research Note uses domino forcing with zero recolouring (Theorem 6) and a right-endpoint split of shared vertices (Proposition 8). Both prove the same combinatorial statement (Theorem 3 of the note, main_comb in Lean).
 
 ## 3. Proof architecture and module map
+
+Defs.lean states the moment curve, cyclic facets via supporting hyperplanes, Gale facets, rainbow sets and CyclicSpernerConjecture. KSSGeom.lean proves gale_of_cyclic (supporting polynomials factor over their roots, so signs force the evenness condition), and KSSCnt.lean recasts the Gale condition through prefix-count parities with insertion and deletion lemmas. KSSRot.lean proves rotation invariance in even dimension, KSSLemD.lean proves Lemma D (tight colourings for complementary facets of C(2D, D), D even), KSSSurg.lean proves the unused-vertex, peeling and contraction surgeries, and KSSMain.lean combines them by strong induction into main_comb. Solution.lean transports main_comb to the geometric statement by permuting the palette along the enumeration of τ and proves main_target.
 
 Total Lean source: **9 modules** (**3,376 lines**).
 

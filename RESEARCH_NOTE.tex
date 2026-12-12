@@ -1,0 +1,179 @@
+\documentclass[reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb,mathtools,microtype,xurl}
+\usepackage[hidelinks,pdftitle={Unique rainbow facets in cyclic-polytope triangulations of the simplex},pdfauthor={Linh V. H. Le}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\ot}{\tau^{\circ}}
+\newcommand{\os}{\sigma^{\circ}}
+\newcommand{\oc}{c^{\circ}}
+
+\title{Unique rainbow facets in cyclic-polytope triangulations of the simplex}
+\author{Linh V. H. Le}
+\address{Unaffiliated, USA}
+\email{vhlinhle@gmail.com}
+
+\begin{document}
+
+\begin{abstract}
+Kaiser, Stehl\'ik and \v{S}krekovski asked whether every facet $\sigma$ of a triangulation $K$ of the simplex $\Delta^d$ can be made the unique rainbow facet of some Sperner labelling of $K$; they answered this affirmatively for $d\le 2$, negatively for every $d\ge3$, and conjectured (Conjecture~5.2 of \emph{Criticality in Sperner's Lemma}, Combinatorica 2024) that the answer is affirmative whenever $K$ is the Schlegel triangulation associated with a cyclic polytope. We prove this conjecture in every dimension. Via Gale's evenness criterion the statement becomes a parity problem on subsets of a cycle, which we solve by an explicit inductive colouring whose core is a domino-forcing argument for complementary facets in even dimension. The main theorem has also been checked in Lean.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Sperner's lemma~\cite{Sperner} says that every Sperner labelling of a triangulation of a simplex has a rainbow facet, in fact an odd number of them. In 1969 Gallai asked whether the lemma is \emph{critical}, in the sense that no facet is redundant; Kaiser, Stehl\'ik and \v{S}krekovski~\cite{KSS} recast this as their Problem~1.2: given a triangulation $K$ of $\Delta^d$ and a facet $\sigma\in K$, is there a Sperner labelling of $K$ in which $\sigma$ is the unique rainbow facet? They proved that the answer is yes for $d\le2$ \cite[Theorem~1.3]{KSS}, by a planar argument based on Menger's theorem in the dual graph, and no in general for every $d\ge3$ \cite[Theorem~1.4]{KSS}, using triangulations built from Gr\"unbaum's non-cyclic $2$-neighbourly $4$-polytope $H_8$ with $8$ vertices~\cite[Section~7.2]{Grunbaum}. Since the cyclic polytopes are the best understood neighbourly polytopes, they proposed the following test case.
+
+A triangulation of a simplex is \emph{associated with} a simplicial polytope $P$ if it is obtained from the boundary of $P$ by removing a facet $\tau$ and projecting the rest of the boundary into $\operatorname{conv} V(\tau)$; this is the Schlegel diagram of $P$ based at $\tau$ \cite[Section~5.2]{Z}. For $n>D\ge1$ and reals $t_0<t_1<\dots<t_{n-1}$, the cyclic polytope $C(n,D)\subset\mathbb{R}^D$ is the convex hull of the points $\gamma(t_i)$ of the moment curve $\gamma(t)=(t,t^2,\dots,t^D)$, and we identify its vertex $\gamma(t_i)$ with $i\in V_n:=\{0,1,\dots,n-1\}$.
+
+\begin{theorem}[Conjecture~5.2 of \cite{KSS}]\label{thm:main}
+Let $d\ge1$, $n\ge d+2$, and let $K$ be the triangulation of $\Delta^d$ associated with the cyclic polytope $C(n,d+1)$ and its facet $\tau$. Then for every facet $\sigma$ of $K$ there is a Sperner labelling of $K$ in which $\sigma$ is the unique rainbow facet.
+\end{theorem}
+
+Removing a facet of a $(d+1)$-polytope leaves a triangulation of the $d$-simplex, so Theorem~\ref{thm:main} covers the cyclic polytopes of every dimension $D=d+1\ge2$; in particular it settles Conjecture~5.2 whichever way one indexes the dimension of the polytope there. Unlike~\cite{KSS}, which uses labels $1,\dots,d+1$, we use colours $0,\dots,d$ and index vertices from $0$ to match the formalization; nothing depends on this choice.
+
+\subsection*{Roadmap}
+Section~\ref{sec:gale} turns Theorem~\ref{thm:main} into a statement about Gale sets: for any two distinct facets $\tau\ne\sigma$ of $C(n,D)$ we must find a $D$-colouring of $V_n$ under which $\tau$ and $\sigma$ are the only rainbow facets (Theorem~\ref{thm:comb}). The heart of the matter is the case $D=2k$, $n=4k$, $\tau\sqcup\sigma=V_n$, handled in Section~\ref{sec:comp}: there we build colourings in which every vertex of $\tau$ adjacent (cyclically) to a vertex of $\sigma$ shares its colour, and then a short parity argument, which we call domino forcing, shows that any rainbow facet is pinned down by a single bit. Section~\ref{sec:red} reduces the general case to this one: vertices outside $\tau\cup\sigma$ are deleted and later recoloured by a neighbour, shared vertices are either peeled off with fresh colours or split into a $\tau$-copy and a $\sigma$-copy that are merged back at the end, and odd dimension is reduced to even dimension by appending one common vertex.
+
+The proof below is entirely hand-checkable and uses no computer search. Independently, a Lean proof checks the explicit moment-curve statement of Theorem~\ref{thm:main} using only the standard axioms; it follows an earlier route that treats the complementary case by local recolouring rules instead of domino forcing.
+
+\section{From cyclic polytopes to Gale sets}\label{sec:gale}
+
+For $F\subseteq V_n$ and $0\le x\le n$ we write $\pi_F(x)=|\{z\in F:z<x\}|$ for the prefix count. Following Gale~\cite{Gale}, a $D$-element set $F\subseteq V_n$ is a \emph{Gale facet} if for all $x<y$ in $V_n\setminus F$ the number of elements of $F$ strictly between $x$ and $y$ is even; we write $\cF(n,D)$ for the family of Gale facets. That number equals $\pi_F(y)-\pi_F(x)$ whenever $x\notin F$, so we get the working form of the definition:
+\begin{equation}\label{eq:parity}
+F\in\cF(n,D)\iff |F|=D \text{ and } \pi_F \text{ has constant parity } \varepsilon(F) \text{ on } V_n\setminus F.
+\end{equation}
+In particular, membership in $\cF(n,D)$ only depends on the values of $\pi_F$ on the complement of $F$, and we use this repeatedly without comment when we insert or delete points.
+
+Gale's evenness criterion~\cite{Gale}, \cite[Theorem~0.7]{Z} says that the vertex sets of the facets of $C(n,D)$ are exactly the members of $\cF(n,D)$. We only need the easy half, and we include its short proof to keep the trust boundary explicit.
+
+\begin{lemma}\label{lem:geom}
+Let $n>D\ge1$ and let $F\subseteq V_n$ be a $D$-set for which there are reals $a_0,\dots,a_D$ with $a_0+\sum_{r=1}^D a_r t_i^r=0$ for all $i\in F$ and $a_0+\sum_{r=1}^D a_rt_j^r>0$ for all $j\notin F$. Then $F\in\cF(n,D)$.
+\end{lemma}
+
+\begin{proof}
+The polynomial $p(t)=a_0+\sum_{r=1}^D a_rt^r$ has degree at most $D$, vanishes at the $D$ distinct points $t_i$, $i\in F$, and is not identically zero because $V_n\setminus F\ne\emptyset$. Hence $p(t)=\kappa\prod_{i\in F}(t-t_i)$ with $\kappa\ne0$. For $x<y$ outside $F$, a factor $(t_x-t_i)(t_y-t_i)$ is negative exactly when $x<i<y$, so the sign of $p(t_x)p(t_y)$ is $(-1)^{m}$ with $m$ the number of elements of $F$ between $x$ and $y$. Both values are positive, so $m$ is even.
+\end{proof}
+
+A \emph{$D$-colouring} of $V_n$ is a map $c\colon V_n\to\{0,\dots,D-1\}$, and $F$ is \emph{rainbow} if $c$ is injective on $F$; a rainbow Gale facet therefore uses each colour exactly once. For distinct $\tau,\sigma\in\cF(n,D)$, a \emph{$(\tau,\sigma)$-colouring} is a $D$-colouring for which $\tau$ and $\sigma$ are rainbow and no other member of $\cF(n,D)$ is rainbow.
+
+\begin{theorem}\label{thm:comb}
+For all $n>D\ge1$ and all distinct $\tau,\sigma\in\cF(n,D)$ there is a $(\tau,\sigma)$-colouring of $V_n$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} from Theorem~\ref{thm:comb}]
+Put $D=d+1$. The Schlegel projection fixes the vertices of $\tau$, which become the vertices of $\Delta^d$, and maps every other vertex of $C(n,D)$ into the interior of $\Delta^d$, because the part of the diagram lying on the boundary of $\Delta^d$ consists of the proper faces of $\tau$ itself \cite[Section~5.2]{Z}; the facets of $K$ are the facets of $C(n,D)$ other than $\tau$. Hence, for an enumeration $v\colon\{0,\dots,d\}\to\tau$ of the vertices of $\Delta^d$, the Sperner labellings of $K$ are exactly the maps $\lambda\colon V_n\to\{0,\dots,d\}$ with $\lambda(v(r))=r$ for all $r$. By Lemma~\ref{lem:geom}, $\tau$ and $\sigma$ lie in $\cF(n,D)$; let $c$ be a $(\tau,\sigma)$-colouring from Theorem~\ref{thm:comb}. Since $\tau$ is rainbow, $r\mapsto c(v(r))$ is a permutation $\psi$ of $\{0,\dots,d\}$, and $\lambda=\psi^{-1}\circ c$ is a Sperner labelling of $K$ with the same rainbow sets as $c$. So $\sigma$ is rainbow, and any other facet $\rho$ of $K$ is a facet of $C(n,D)$, hence a Gale facet by Lemma~\ref{lem:geom}, different from $\tau$ and $\sigma$, and therefore not rainbow.
+\end{proof}
+
+We shall view $V_n$ both with its linear order and with its \emph{cyclic order}, in which $0$ follows $n-1$. A \emph{cyclic block} of $F\subsetneq V_n$ is a maximal set of cyclically consecutive elements of $F$. The next lemma collects the three facts about even dimension that drive everything else.
+
+\begin{lemma}\label{lem:even}
+Let $D\ge2$ be even, $n>D$ and $F\in\cF(n,D)$.
+\begin{enumerate}
+\item[\textup{(a)}] The rotation $F+1=\{(x+1)\bmod n:x\in F\}$ lies in $\cF(n,D)$; hence $\cF(n,D)$ is invariant under all cyclic rotations.
+\item[\textup{(b)}] No element of $F$ has both of its cyclic neighbours outside $F$.
+\item[\textup{(c)}] Every cyclic block of $F$ has even size.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $x'<y'$ lie outside $F+1$. If $x'>0$, then $x'-1<y'-1$ lie outside $F$ and the elements of $F+1$ between $x'$ and $y'$ are the translates of those of $F$ between $x'-1$ and $y'-1$, an even number. If $x'=0$, then $n-1$ and $y'-1$ lie outside $F$, and the elements of $F+1$ between $0$ and $y'$ are the translates of the elements of $F$ below $y'-1$; their number is $D$ minus the number of elements of $F$ between $y'-1$ and $n-1$, which is even, and $D$ is even.
+
+(b) Otherwise rotate by (a) so that this element becomes $1$; then $0,2$ lie outside the rotated facet and exactly one of its elements lies between them. Here $n\ge3$ because $n>D\ge2$.
+
+(c) A cyclic block $B$ is preceded by some $x\notin F$ and followed by some $y\notin F$. If $x<y$, then $B$ is the set of elements of $F$ between $x$ and $y$. Otherwise $B$ wraps around, $F\setminus B$ is the set of elements of $F$ between $y$ and $x$ (empty if $x=y$), and $|B|=D-|F\setminus B|$. Either way $|B|$ is even.
+\end{proof}
+
+\section{Complementary facets in even dimension}\label{sec:comp}
+
+Throughout this section $D=2k$ and $\tau\sqcup\sigma=V_{4k}$ with $\tau,\sigma\in\cF(4k,2k)$. Call a pair of cyclically consecutive vertices with one vertex in each facet a \emph{transition pair}, and call a colouring \emph{tight} if every transition pair is monochromatic. Tightness is the property that makes induction possible later, and it also makes rainbow facets rigid, as follows. If $\tau$ and $\sigma$ are both rainbow under a $2k$-colouring, then each colour is used exactly twice, once in each of them.
+
+\begin{lemma}[Domino forcing]\label{lem:domino}
+Let $c$ be a $2k$-colouring of $V_{4k}$ in which each colour is used exactly twice, and let $F\in\cF(4k,2k)$ be rainbow. If $x_0,x_1,x_2,x_3$ are cyclically consecutive with $c(x_0)=c(x_1)$ and $c(x_2)=c(x_3)$, then
+\[x_0\in F\iff x_2\notin F\iff x_3\in F.\]
+Consequently, if $a_0,b_0,a_1,b_1,\dots,a_{2s},b_{2s}$ are cyclically consecutive with $c(a_r)=c(b_r)$ for all $r$, then $a_0\in F\iff a_{2s}\in F\iff b_{2s}\notin F$.
+\end{lemma}
+
+\begin{proof}
+The facet $F$ contains exactly one vertex of each colour, so it meets each of $\{x_0,x_1\}$ and $\{x_2,x_3\}$ exactly once. If $x_0,x_2\in F$, then $x_1,x_3\notin F$ and $x_2$ has both neighbours outside $F$; if $x_0,x_2\notin F$, then $x_1\in F$ has both neighbours outside $F$. Both contradict Lemma~\ref{lem:even}(b). For the chain, the first part gives $a_r\in F\iff a_{r+1}\notin F$ for $0\le r<2s$, and an even number of negations cancel.
+\end{proof}
+
+\begin{theorem}\label{thm:comp}
+Let $k\ge1$ and let $\tau,\sigma\in\cF(4k,2k)$ be disjoint. Then there is a tight $(\tau,\sigma)$-colouring of $V_{4k}$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:even}(c) the cyclic blocks of $\tau$ and $\sigma$ have even sizes and alternate around the cycle; let $m$ be the number of blocks of $\tau$, which is also the number of blocks of $\sigma$, so $1\le m\le k$. Both the hypotheses and the conclusion are invariant under cyclic rotation, by Lemma~\ref{lem:even}(a), and under exchanging $\tau$ and $\sigma$. We induct on $k-m$.
+
+If $k=m$, every block has size $2$, and after a rotation $\tau=\{4i,4i+1\}_{i<k}$ and $\sigma=\{4i+2,4i+3\}_{i<k}$. Put $c(4i)=2i$, $c(4i+1)=c(4i+2)=2i+1$ and $c(4i+3)=(2i+2)\bmod 2k$. Then $\tau$ and $\sigma$ are rainbow, and the transition pairs $(4i+1,4i+2)$ and $(4i+3,(4i+4)\bmod 4k)$ are monochromatic. Let $F$ be a rainbow Gale facet. The vertices $4k-1,0,1,2,\dots,4k-2$ form consecutive monochromatic pairs, so Lemma~\ref{lem:domino}, applied to successive quadruples, shows that membership of $0$ in $F$ determines $F$: if $0\in F$, then $4k-1\notin F$, so $1\in F$ and $2\notin F$, then $3\notin F$ and $4\in F$, and so on, giving $F=\tau$; if $0\notin F$ the same propagation gives $F=\sigma$.
+
+Now let $k>m$. Since the $m$ blocks of $\tau$ have total size $2k>2m$, some block of $\tau$ has size at least $4$, and likewise for $\sigma$. Going around the cycle we therefore find a block $T$ of $\tau$ and a block $S$ of $\sigma$, both of size at least $4$, such that all blocks strictly between them have size $2$; these alternate between $\sigma$ and $\tau$, so there are $2s$ of them for some $s\ge0$. After a rotation, $0,1,2$ are the last three elements of $T$, the short blocks occupy $3,\dots,4s+2$, and $4s+3,4s+4,4s+5$ are the first three elements of $S$. Write $(a_r,b_r)=(2r+2,2r+3)$ for $0\le r\le 2s$; these are exactly the transition pairs between $T$ and $S$. As $|T|\ge4$ and $|S|\ge4$ we have $4k-1\in\tau$, $4s+6\in\sigma$, and $4k\ge 4s+8$.
+
+The idea is to remove the two pairs $R=\{0,1\}\cup\{4s+4,4s+5\}$, one from each facet, and to give them two fresh colours. Let $\psi\colon V_{4k-4}\to V_{4k}\setminus R$ be the order-preserving bijection. If $F\subseteq V_{4k}$ contains one of the two pairs and is disjoint from the other, then for $y\notin\psi^{-1}(F)$ the prefix count $\pi_{\psi^{-1}(F)}(y)$ equals $\pi_F(\psi(y))$ or $\pi_F(\psi(y))-2$, so by~\eqref{eq:parity}
+\begin{equation}\label{eq:shrink}
+F\in\cF(4k,2k)\implies \psi^{-1}(F)\in\cF(4k-4,2k-2).
+\end{equation}
+In particular $\ot=\psi^{-1}(\tau)$ and $\os=\psi^{-1}(\sigma)$ are disjoint members of $\cF(4k-4,2k-2)$. Since $\psi$ preserves the cyclic order and only shortens $T$ and $S$ by two each, they still have $m$ blocks, so by induction there is a tight $(\ot,\os)$-colouring $\oc$. We set $c(\psi(y))=\oc(y)$, $c(0)=c(4s+4)=2k-2$ and $c(1)=c(4s+5)=2k-1$; no vertex is recoloured.
+
+Each of $\tau,\sigma$ receives the two new colours once, so both are rainbow. The vertices of $R$ lie in no transition pair, because $4k-1,0,1,2\in\tau$ and $4s+3,\dots,4s+6\in\sigma$. Every other transition pair of $(\tau,\sigma)$ is the image under $\psi$ of a transition pair of $(\ot,\os)$, because the only pairs of $V_{4k-4}$ whose images are no longer consecutive are $(4k-5,0)$ and $(4s+1,4s+2)$, which map to $(4k-1,2)\subseteq\tau$ and $(4s+3,4s+6)\subseteq\sigma$. So $c$ is tight, and in particular $c(a_r)=c(b_r)$ for all $r$.
+
+Finally let $F$ be a rainbow Gale facet under $c$. By Lemma~\ref{lem:domino} applied to the chain $a_0,b_0,\dots,a_{2s},b_{2s}$, either $a_0\in F$ and $b_{2s}\notin F$, or $a_0\notin F$ and $b_{2s}\in F$. In the first case $b_0\notin F$, so $1\in F$ by Lemma~\ref{lem:even}(b) applied to $a_0=2$; hence $4s+5\notin F$, which has the same colour; now $4s+4$ has both neighbours $b_{2s}=4s+3$ and $4s+5$ outside $F$, so $4s+4\notin F$, and therefore $0\in F$, as $F$ must contain the colour $2k-2$. Thus $F$ contains $\{0,1\}$ and misses $\{4s+4,4s+5\}$. By~\eqref{eq:shrink}, $\psi^{-1}(F)$ is a Gale facet that is rainbow under $\oc$ and contains $\psi^{-1}(a_0)=0\in\ot$, so $\psi^{-1}(F)=\ot$ and $F=\tau$. The second case is symmetric: $a_{2s}\notin F$ and $b_{2s}\in F$ force $4s+4\in F$, then $0\notin F$, then $1\notin F$ because both of its neighbours $0$ and $a_0$ lie outside $F$, and then $4s+5\in F$; now $\psi^{-1}(F)$ contains $\psi^{-1}(b_{2s})=4s+1\in\os$, so $F=\sigma$.
+\end{proof}
+
+\section{Reductions and the proof of Theorem~\ref{thm:comb}}\label{sec:red}
+
+\begin{lemma}[Unused vertices]\label{lem:unused}
+Let $n>D\ge1$, let $\tau\ne\sigma$ lie in $\cF(n,D)$, let $g\in V_n\setminus(\tau\cup\sigma)$, and let $u\in V_n$ with $|u-g|=1$. Let $\varphi\colon V_{n-1}\to V_n\setminus\{g\}$ be the order-preserving bijection. Then $n-1>D$, the sets $\tau'=\varphi^{-1}(\tau)$ and $\sigma'=\varphi^{-1}(\sigma)$ are distinct members of $\cF(n-1,D)$, and for every $(\tau',\sigma')$-colouring $c'$ the colouring $c$ with $c(\varphi(i))=c'(i)$ and $c(g)=c(u)$ is a $(\tau,\sigma)$-colouring.
+\end{lemma}
+
+\begin{proof}
+We have $|\tau\cup\sigma|\ge D+1$ and $g\notin\tau\cup\sigma$, so $n\ge D+2$. For $F\subseteq V_n\setminus\{g\}$ we have $\pi_{\varphi^{-1}(F)}(i)=\pi_F(\varphi(i))$, so $\varphi^{-1}$ maps the members of $\cF(n,D)$ avoiding $g$ into $\cF(n-1,D)$. This handles $\tau'$, $\sigma'$, and every rainbow Gale facet avoiding $g$, which must therefore be $\tau$ or $\sigma$.
+
+Let now $M$ be a rainbow Gale facet containing $g$, with parity $\varepsilon=\varepsilon(M)$. Then $u\notin M$, because $c(u)=c(g)$. The set $M^*=(M\setminus\{g\})\cup\{u\}$ agrees with $M$ outside the two consecutive positions $\{u,g\}$ and meets them once, so $\pi_{M^*}=\pi_M$ off $\{u,g\}$; as $V_n\setminus(M^*\cup\{g\})=V_n\setminus(M\cup\{u\})$, the set $\varphi^{-1}(M^*)$ is a Gale facet, and it is rainbow under $c'$. Hence $M^*=F$ for some $F\in\{\tau,\sigma\}$, with $u\in F$ and $g\notin F$. Pick $z\in(\tau\cup\sigma)\setminus F$. Then $z\notin M\cup\{u\}$, so $\pi_F(z)=\pi_M(z)\equiv\varepsilon$, and since $z,g\notin F$ also $\pi_F(g)\equiv\varepsilon$; on the other hand $\pi_M(u)\equiv\varepsilon$ because $u\notin M$. But if $u<g$ then $\pi_F(g)=\pi_F(u)+1=\pi_M(u)+1$, and if $g<u$ then $\pi_M(u)=\pi_M(g)+1=\pi_F(g)+1$. Either way we have a contradiction.
+\end{proof}
+
+A \emph{transition pair} of $(\tau,\sigma)$ is now a pair of cyclically consecutive vertices, one in $\tau\setminus\sigma$ and the other in $\sigma\setminus\tau$, and \emph{tight} has the same meaning as before.
+
+\begin{proposition}\label{prop:cover}
+Let $k\ge1$, $N>2k$, and let $\tau\ne\sigma$ lie in $\cF(N,2k)$ with $\tau\cup\sigma=V_N$. Then there is a $(\tau,\sigma)$-colouring of $V_N$.
+\end{proposition}
+
+\begin{proof}
+We first prove, by induction on $s=|\tau\cap\sigma|$, that there is a \emph{tight} $(\tau,\sigma)$-colouring when no two cyclically consecutive vertices both lie in $\tau\cap\sigma$. For $s=0$ we have $N=4k$ and Theorem~\ref{thm:comp} applies. Let $s\ge1$. Everything is invariant under rotation and under exchanging $\tau$ and $\sigma$, so we may assume $N-1\in\tau\cap\sigma$. Its neighbours $N-2$ and $0$ are distinct and not shared, and they cannot both lie in $\tau\setminus\sigma$, since then $N-1$ would have both neighbours outside $\sigma$, against Lemma~\ref{lem:even}(b); likewise for $\sigma\setminus\tau$. So we may assume $N-2\in\tau\setminus\sigma$ and $0\in\sigma\setminus\tau$.
+
+We split the shared vertex $N-1$ into a $\tau$-copy $N-1$ and a $\sigma$-copy $N$: in $V_{N+1}$ put $\tau'=\tau$ and $\sigma'=(\sigma\setminus\{N-1\})\cup\{N\}$. The complement of $\tau'$ is that of $\tau$ together with $N$; as $0\notin\tau$ the parity $\varepsilon(\tau)$ is $\pi_\tau(0)=0$, and $\pi_{\tau'}(N)=2k$ is even, so $\tau'\in\cF(N+1,2k)$. The complement of $\sigma'$ is $(V_{N-1}\setminus\sigma)\cup\{N-1\}$, and $\pi_{\sigma'}(N-1)=\pi_\sigma(N-2)$ because $N-2\notin\sigma$, so $\sigma'\in\cF(N+1,2k)$. Moreover $\tau'\cup\sigma'=V_{N+1}$, and $\tau'\cap\sigma'$ has $s-1$ elements, all in $\{1,\dots,N-3\}$, with no two consecutive. By induction there is a tight $(\tau',\sigma')$-colouring $c'$ of $V_{N+1}$; since $(N-1,N)$ is a transition pair, $c'(N-1)=c'(N)$. Let $c$ be the restriction of $c'$ to $V_N$. Then $\tau$ and $\sigma$ are rainbow, and $c$ is tight, because every transition pair of $(\tau,\sigma)$ avoids the shared vertex $N-1$ and so lies in $\{0,\dots,N-2\}$, where nothing has changed.
+
+Let $F$ be a rainbow Gale facet under $c$, with parity $\varepsilon$. If $N-1\notin F$, then $\pi_F(N)=\pi_F(N-1)\equiv\varepsilon$, so $F$ is a rainbow Gale facet in $V_{N+1}$ containing neither $N-1\in\tau'$ nor $N\in\sigma'$, which is impossible. If $N-1\in F$ and $\varepsilon=0$, then $\pi_F(N)=2k\equiv0$, so again $F$ is a Gale facet in $V_{N+1}$; it misses $N$, so $F=\tau'=\tau$. If $N-1\in F$ and $\varepsilon=1$, then $F_2=(F\setminus\{N-1\})\cup\{N\}$ is rainbow under $c'$, its complement in $V_{N+1}$ is $(V_{N-1}\setminus F)\cup\{N-1\}$, and $\pi_{F_2}(N-1)=2k-1$ is odd; so $F_2$ is a Gale facet containing $N$, hence $F_2=\sigma'$ and $F=\sigma$.
+
+Now the general case, by induction on $k$. If no two cyclically consecutive vertices are shared we are done. Otherwise $|\tau\cap\sigma|\ge2$, and since $|\tau\cap\sigma|\le 2k-1$ we get $k\ge2$. Rotate so that $N-2,N-1\in\tau\cap\sigma$. For a $(2k-2)$-set $S\subseteq V_{N-2}$, the sets $S$ and $S\cup\{N-2,N-1\}$ have the same complement and the same prefix counts on it, so $S\cup\{N-2,N-1\}\in\cF(N,2k)$ if and only if $S\in\cF(N-2,2k-2)$. Thus $\tau_0=\tau\setminus\{N-2,N-1\}$ and $\sigma_0=\sigma\setminus\{N-2,N-1\}$ are distinct members of $\cF(N-2,2k-2)$ covering $V_{N-2}$, with $N-2>2k-2$. Take a $(\tau_0,\sigma_0)$-colouring by induction and give $N-2$ and $N-1$ the fresh colours $2k-2$ and $2k-1$. A rainbow Gale facet uses all $2k$ colours, so it contains $N-2$ and $N-1$, and removing them leaves a rainbow member of $\cF(N-2,2k-2)$, which is $\tau_0$ or $\sigma_0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:comb}]
+Applying Lemma~\ref{lem:unused} repeatedly, we may assume $\tau\cup\sigma=V_n$. If $D=1$, then $n=2$, $\{\tau,\sigma\}=\{\{0\},\{1\}\}$, and the constant colouring works. If $D$ is even, Proposition~\ref{prop:cover} applies. Let $D=2k-1$ with $k\ge2$. For a $(2k-1)$-set $F\subseteq V_n$, the set $F^+=F\cup\{n\}\subseteq V_{n+1}$ has the same complement and the same prefix counts on it, so $F\in\cF(n,2k-1)$ if and only if $F^+\in\cF(n+1,2k)$. Proposition~\ref{prop:cover} gives a $(\tau^+,\sigma^+)$-colouring $c^+$ of $V_{n+1}$. Every $x\in V_n$ lies in $\tau$ or in $\sigma$, and $\tau^+$, $\sigma^+$ are rainbow, so the colour $c^+(n)$ is not used on $V_n$. Let $c$ be the restriction of $c^+$ to $V_n$, with the colour $2k-1$ (if used) renamed to $c^+(n)$; this is a $(2k-1)$-colouring with the same rainbow subsets of $V_n$ as $c^+$. For $F\in\cF(n,2k-1)$ we then have: $F$ is rainbow under $c$ if and only if $F^+$ is rainbow under $c^+$, if and only if $F^+\in\{\tau^+,\sigma^+\}$, if and only if $F\in\{\tau,\sigma\}$.
+\end{proof}
+
+\begin{remark}
+Every step above is constructive, so unwinding the reductions gives an explicit colouring computable in time polynomial in $n$. In the complementary case the induction never recolours a vertex: each step only inserts two consecutive vertices of $\tau$ and two consecutive vertices of $\sigma$ carrying the same two fresh colours, so apart from the alternating base pattern the final colouring matches consecutive pairs of $\tau$ with consecutive pairs of $\sigma$, while all transition pairs are monochromatic. This rigidity is the feature that fails for Gr\"unbaum's polytope in~\cite[Lemma~5.1]{KSS}, where the colourings that keep the two prescribed facets rainbow are forced to make a third facet rainbow.
+\end{remark}
+
+\section*{Verification and Acknowledgments}
+
+The language model Claude Opus 5.5 did the heavy lifting on both the proof and the prose; the author claims no mastery of the subject. A computer-checked Lean proof of the main result is archived at \url{https://doi.org/10.5281/zenodo.24962948}.
+
+\begin{thebibliography}{9}
+\bibitem{Gale} D.~Gale, \emph{Neighborly and cyclic polytopes}, in: Convexity, Proc.\ Sympos.\ Pure Math.\ \textbf{7}, Amer.\ Math.\ Soc., Providence, RI, 1963, pp.~225--232. \href{https://doi.org/10.1090/pspum/007/0152944}{doi:10.1090/pspum/007/0152944}
+\bibitem{Grunbaum} B.~Gr\"unbaum, \emph{Convex Polytopes}, 2nd ed., Graduate Texts in Mathematics \textbf{221}, Springer, New York, 2003.
+\bibitem{KSS} T.~Kaiser, M.~Stehl\'ik and R.~\v{S}krekovski, \emph{Criticality in Sperner's Lemma}, Combinatorica \textbf{44} (2024), 1041--1051. \href{https://doi.org/10.1007/s00493-024-00104-4}{doi:10.1007/s00493-024-00104-4}, \href{https://arxiv.org/abs/2301.03420}{arXiv:2301.03420}
+\bibitem{Sperner} E.~Sperner, \emph{Neuer Beweis f\"ur die Invarianz der Dimensionszahl und des Gebietes}, Abh.\ Math.\ Sem.\ Univ.\ Hamburg \textbf{6} (1928), 265--272. \href{https://doi.org/10.1007/BF02940617}{doi:10.1007/BF02940617}
+\bibitem{Z} G.~M.~Ziegler, \emph{Lectures on Polytopes}, Graduate Texts in Mathematics \textbf{152}, Springer, New York, 1995.
+\end{thebibliography}
+
+\end{document}

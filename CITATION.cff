@@ -1,21 +1,32 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
-title: "Criticality in Sperner's lemma for cyclic polytopes"
+title: "Unique rainbow facets in cyclic-polytope triangulations of the simplex"
 version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
     family-names: "Le"
     orcid: "https://orcid.org/0009-0009-4743-5806"
-abstract: "Kaiser, Stehl'ik and Škrekovski conjectured (Criticality in Sperner's Lemma, Combinatorica 44 (2024), Conjecture 5.2) that if K is a triangulation of the simplex Δ^d associated with a cyclic polytope, then for every facet σ∈ K there is a Sperner labelling of K where σ is the unique rainbow facet. We prove this for every d≥1. In addition to the self-contained proof below, the main theorem is machine-checked in Lean 4"
+abstract: "Kaiser, Stehlík and Škrekovski asked (Problem 1.2 of Criticality in Sperner's Lemma, Combinatorica 44 (2024)) whether every facet σ of a triangulation K of the d-simplex can be made the unique rainbow facet of some Sperner labelling of K. They answered yes for d ≤ 2 and no in general for every d ≥ 3, and conjectured (Conjecture 5.2) that the answer is yes whenever K is the triangulation associated with a cyclic polytope, obtained by removing a facet τ of C(n, d+1) and projecting the rest of the boundary onto τ. We prove this conjecture for every d ≥ 1 and every n ≥ d + 2. Via Gale's evenness criterion the problem becomes: for any two distinct Gale facets τ ≠ σ of C(n, D), find a D-colouring of 0, …, n−1 under which τ and σ are the only rainbow facets. We solve this by an explicit inductive colouring. Its core is the complementary even-dimensional case τ ⊔ σ = ℤ_4k, where colourings with monochromatic τ–σ boundary edges make every rainbow facet rigid by a domino-forcing parity argument; vertices outside τ ∪ σ, shared vertices, and odd dimension are handled by short reductions. The main theorem is also checked in Lean using only the standard axioms."
 license: "Apache-2.0"
 repository-code: "https://github.com/linh-math-proofs/kaiser-stehlik-skrekovski-2301-03420-c52"
-date-released: "2026-12-11"
+date-released: "2026-12-12"
+doi: "10.5281/zenodo.24962948"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24962948"
+    description: "Zenodo Concept DOI (always resolves to the latest version)"
 keywords:
   - "mathematics"
   - "Lean 4"
   - "Mathlib"
   - "formal verification"
+  - "Sperner's lemma"
+  - "criticality"
+  - "cyclic polytopes"
+  - "Gale's evenness criterion"
+  - "Schlegel diagram"
+  - "rainbow facet"
 references:
   - type: article
     title: "Criticality in Sperner's Lemma"

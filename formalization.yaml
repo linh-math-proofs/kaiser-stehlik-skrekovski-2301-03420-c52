@@ -2,8 +2,8 @@
 version: "v0.4"
 
 project:
-  name: "Criticality in Sperner's lemma for cyclic polytopes"
-  description: "Kaiser, Stehl'ik and \u0160krekovski conjectured (Criticality in Sperner's Lemma, Combinatorica 44 (2024), Conjecture 5.2) that if $K$ is a triangulation of the simplex $\\Delta^d$ associated with a cyclic polytope, then for every facet $\\sigma\\in K$ there is a Sperner labelling of $K$ where $\\sigma$ is the unique rainbow facet. We prove this for every $d\\ge1$. In addition to the self-contained proof below, the main theorem is machine-checked in Lean 4"
+  name: "Unique rainbow facets in cyclic-polytope triangulations of the simplex"
+  description: "Kaiser, Stehlík and Škrekovski asked (Problem 1.2 of Criticality in Sperner's Lemma, Combinatorica 44 (2024)) whether every facet σ of a triangulation K of the d-simplex can be made the unique rainbow facet of some Sperner labelling of K. They answered yes for d ≤ 2 and no in general for every d ≥ 3, and conjectured (Conjecture 5.2) that the answer is yes whenever K is the triangulation associated with a cyclic polytope, obtained by removing a facet τ of C(n, d+1) and projecting the rest of the boundary onto τ. We prove this conjecture for every d ≥ 1 and every n ≥ d + 2. Via Gale's evenness criterion the problem becomes: for any two distinct Gale facets τ ≠ σ of C(n, D), find a D-colouring of 0, …, n−1 under which τ and σ are the only rainbow facets. We solve this by an explicit inductive colouring. Its core is the complementary even-dimensional case τ ⊔ σ = ℤ_4k, where colourings with monochromatic τ–σ boundary edges make every rainbow facet rigid by a domino-forcing parity argument; vertices outside τ ∪ σ, shared vertices, and odd dimension are handled by short reductions. The main theorem is also checked in Lean using only the standard axioms."
   authors:
     - "Linh V. H. Le"
   license: "Apache-2.0"
@@ -12,31 +12,34 @@ project:
 
 classification:
   arxiv: ["math.CO", "math.MG"]
-  msc2020: ["52B11", "05C15", "55M20"]
+  msc2020: ["05C15", "52B05", "52B12", "55M20"]
 
 sources:
-  - title: "Criticality in Sperner's lemma for cyclic polytopes"
+  - title: "Unique rainbow facets in cyclic-polytope triangulations of the simplex"
     authors:
       - "Linh V. H. Le"
     id: "url:https://github.com/linh-math-proofs/kaiser-stehlik-skrekovski-2301-03420-c52"
     type: "original-proof"
-    location: "https://github.com/linh-math-proofs/kaiser-stehlik-skrekovski-2301-03420-c52/blob/main/NOTE.pdf"
+    location: "https://github.com/linh-math-proofs/kaiser-stehlik-skrekovski-2301-03420-c52/blob/main/RESEARCH_NOTE.pdf"
     relationship: "other"
-    note: "Accompanying mathematical note NOTE.pdf and 1-page proof-overview.pdf at repository root."
+    note: "Accompanying self-contained mathematical note RESEARCH_NOTE.pdf at repository root."
     license: "Apache-2.0"
-  - title: "On the chromatic number of the Kneser hypergraph of cyclic polytopes"
-    authors: ["Tom\u00e1\u0161 Kaiser", "Mat\u011bj Stehl\u00edk", "Riste \u0160krekovski"]
+  - title: "Criticality in Sperner's Lemma"
+    authors:
+      - "Tomáš Kaiser"
+      - "Matěj Stehlík"
+      - "Riste Škrekovski"
     id: "arxiv:2301.03420"
     type: "paper"
     location: "https://arxiv.org/abs/2301.03420"
     relationship: "background"
-    note: "Poses Conjecture 5.2."
+    note: "Conjecture 5.2 (Section 5, arXiv:2301.03420v3, p. 11; Combinatorica 44(5) (2024) 1041–1051) asserts that Problem 1.2 has an affirmative answer when K is a triangulation of the d-simplex associated with a cyclic polytope. Proved affirmatively for all d ≥ 1 and n ≥ d + 2, with the triangulation of the d-simplex arising from the (d+1)-dimensional cyclic polytope C(n, d+1); this covers cyclic polytopes of every dimension D ≥ 2."
     license: "unknown"
 
 related_formalizations: []
 
 status:
-  scope: "Complete, sorry-free Lean 4 formalization verified with Comparator using standard axioms (propext, Classical.choice, Quot.sound)."
+  scope: "Proves CyclicSpernerConjecture (with answer := true): for all d ≥ 1, n ≥ d + 2, every strictly increasing t : Fin n → ℝ, all facets τ ≠ σ of C(n, d+1) given by moment-curve supporting hyperplanes (IsCyclicFacet (d+1) t), and every injective enumeration v : Fin (d+1) → Fin n with image τ, there is col : Fin n → Fin (d+1) with col (v k) = k for all k, σ rainbow, and no facet ρ ∉ {τ, σ} of C(n, d+1) rainbow. The Sperner condition is encoded as col (v k) = k, which is equivalent to the Sperner condition on the Schlegel triangulation because every vertex outside τ projects into the interior of the simplex; this geometric equivalence is argued in prose. Checked independently using only the standard axioms (propext, Quot.sound, Classical.choice)."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -48,34 +51,34 @@ automation:
   methods:
     - method: "agent"
       models:
-        - "Claude (Anthropic)"
         - "Gemini (Google DeepMind)"
+        - "Claude (Anthropic)"
       framework: "AI-assisted theorem proving and Lean 4 formalization"
-      tool_setup: "Lean 4.35.0 formalization verified with Comparator."
+      tool_setup: "AI-assisted proof search, computational verification, and Lean 4 formalization verified with lake build, leanchecker, and Comparator."
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
         hardware: "Linux workstation"
       prompting_notes: "n/a"
   spend_usd: "not tracked"
-  notes: "Mechanically verified with lake build and Comparator."
+  notes: "The language model Claude Opus 5.5 did the heavy lifting on both the proof and the prose; the author claims no mastery of the subject. A computer-checked Lean proof of the main result is archived at https://doi.org/10.5281/zenodo.24962948."
 
 fidelity:
-  divergences: "None."
+  divergences: "Two transparent differences between the Lean files and the Research Note. (1) The Schlegel projection is not formalized: Lean states the conclusion directly as the existence of a labelling col with col (v k) = k, σ rainbow and every other facet not rainbow, which the Research Note identifies with Sperner labellings of the associated triangulation in the proof of Theorem 1. (2) The Lean proof of the combinatorial core follows an earlier route: the complementary even-dimensional case (Lemma D, KSSLemD.lean) is proved by induction removing a local τ τ σ σ pattern with three recolouring rules, and shared vertices are handled by contracting monochromatic transition edges with an odd-dimensional base case, whereas the Research Note uses domino forcing with zero recolouring (Theorem 6) and a right-endpoint split of shared vertices (Proposition 8). Both prove the same combinatorial statement (Theorem 3 of the note, main_comb in Lean)."
 
 review:
   status: "self-assessed"
   reviewers:
     - "Linh V. H. Le"
-  notes: "Verified against source paper and Lean specification."
+  notes: "Audited against the source problem statement and checked by Comparator."
 
 alignment:
   namespace: "KSS2301"
   statements:
-    - source: "Poses Conjecture 5.2."
+    - source: "Unique rainbow facets in cyclic-polytope triangulations of the simplex"
       lean: "KSS2301.main_target"
       module: "Challenge"
       status: "proved"
-      note: "Proved in Solution.lean."
+      note: "Mechanically checked in Lean 4 via Comparator."
 
 acknowledgements: "Built on Lean 4 and Mathlib."
